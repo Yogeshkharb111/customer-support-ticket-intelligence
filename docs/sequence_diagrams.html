@@ -302,7 +302,7 @@ sequenceDiagram
         participant DB@{ "type": "database" } as Private SQLite
     end
     U->>+MAIN: Start app
-    MAIN->>+CFG: Read process environment and source settings
+    MAIN->>+CFG: Read project .env and apply process overrides
     CFG-->>-MAIN: Source selection and NL configuration
     MAIN->>+ING: Load and validate source
     ING->>+SRC: Read selected file once

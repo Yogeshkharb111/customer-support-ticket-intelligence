@@ -4,6 +4,8 @@ The [standalone sequence diagrams](sequence_diagrams.html) show module calls, re
 
 ## Startup and data contract
 
+Resolve `.env` relative to the application project root. At startup, python-dotenv reads its literal values and process environment variables override them before settings validation. A missing file uses process variables and defaults. The loader leaves the file and the process environment untouched.
+
 1. Use `TICKETS_PATH` if set. Otherwise look for `support_tickets.xlsx` at the repository root and fall back to `support_tickets.csv` if the workbook is absent. An invalid configured file or workbook fails startup with its own diagnostic. For XLSX, use the sole worksheet or select one explicitly via `TICKETS_SHEET` when several exist.
 2. Read one byte snapshot of the selected file and fingerprint it with SHA-256. Parse XLSX with openpyxl in read-only mode, with formulas visible to the validator and external links disabled. Parse comma-delimited CSV with quoted fields and UTF-8 with or without BOM. Strip header whitespace and map `resp_time_hrs`, `resol_time_hrs`, and `cust_rating` to their long names. Reject unknown, missing, or duplicate canonical headers.
 3. Skip wholly empty rows. Validate nonblank rows for expected width, unique ticket IDs, required fields, known enums, valid dates, finite nonnegative durations, and ratings from 1 to 5. Accept native Excel datetimes and ISO-style CSV dates with a time and an optional seconds component. Preserve IDs as strings, including leading zeros. Normalize enum capitalization and trim outer whitespace. Formulas and Excel error values are rejected. Track row numbers and field names for actionable diagnostics.
@@ -103,7 +105,7 @@ The [model benchmark](llm_evaluation.html) supports the configuration below. All
 | Variable | Value or behavior |
 | --- | --- |
 | `LLM_PROVIDER` | `openrouter`. Tests inject fake providers in Python. |
-| `OPENROUTER_API_KEY` | Required in the server process environment for inference. An unset or blank value enables local analytics in degraded mode. |
+| `OPENROUTER_API_KEY` | Required for inference. Set it in the project-root `.env` or in the process environment. An unset or blank effective value enables local analytics in degraded mode. |
 | `OPENROUTER_PRIMARY_MODEL` | `nvidia/nemotron-3.5-super-vl:free`. |
 | `OPENROUTER_FALLBACK_MODEL` | Blank. A nonblank value disables inference. |
 | `OPENROUTER_TIMEOUT_SECONDS` | `45`, bounded to a positive value up to 45. |

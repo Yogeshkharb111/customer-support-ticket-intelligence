@@ -61,7 +61,7 @@ The implementation delivers both REST and a browser UI. The workbook supplies th
 | Release environment | Fresh Windows virtual environment with Python 3.13.15, SQLite 3.50.4, pip 26.3, setuptools 84.1.0 and pytest 9.0.3. All eight direct runtime dependencies are pinned. |
 | Package integrity | `pip check` found no broken requirements. `pip-audit` reported no known vulnerabilities in the final clean environment. This is a package advisory scan of installed Python packages. |
 | Automated suite | **77 passed** in 3.15 s in the clean staged export on Python 3.13.15. The same **77 passed** in 5.19 s on Python 3.11.0. Two upstream deprecation warnings involve FastAPI telemetry and Starlette's HTTPX test client integration. |
-| Startup | Started the documented Uvicorn command on port 8000 with a blank process key. Health returned `degraded`, 500 tickets and an unconfigured model. The anomaly API returned 21 matching long resolutions. |
+| Startup | The initial offline check returned `degraded` health, 500 tickets and 21 long-resolution anomalies. After adding `.env` loading, a separate server started outside the project with no exported key. It read the local file, reached `primary_ready`, and showed no missing-key warning in Chrome. The `.env` file was unchanged and the check used zero completions. |
 | Data controls | 111 Open, 62 Escalated, 327 Resolved, 327 recorded ratings and resolution durations, 173 missing ratings, 299 usable completions, 28 timing conflicts and 129 distinct flagged tickets. Category, priority, creation/completion months, rating frequencies and agent assignments reconciled in the import tests. |
 | Runtime resilience | Tested missing credentials, 401/402/403, 404, model and shared 429s, 503, 504, malformed or truncated responses, timeout, concurrency, expired inventory and SQLite unavailability. Browser and REST tests checked local access through model faults and correct 429/503/502 responses. |
 | Browser | Chrome 158.0.8127.89 checked 320, 390, 768 and 1,440 px widths, keyboard-visible focus on the answer, and horizontal scrolling confined to the anomaly table. Five form submissions exercised missing key, controlled success, clarification, malformed reply, and rate limit. No external requests were issued by the browser check. |
@@ -109,7 +109,9 @@ The successful answer and pending-state screenshots use a mock transport connect
 
 The release package includes application source, tests, dependency manifests, documentation, screenshots, and the recorded benchmark. The workbook, assessment brief, credentials, virtual environments, caches, and generated databases are kept local. Scans covered common secret formats and screenshot metadata.
 
-After installing the pinned dependencies and placing the workbook beside the README, start the server with the verified PowerShell command. Use the README's masked key prompt to enable live questions. Health, dashboard and direct anomalies work with a blank key.
+After installing the pinned dependencies and placing the workbook beside the README, start the server with the verified PowerShell command. Configure the key once in the project-root `.env` to enable live questions. Health, dashboard and direct anomalies work with a blank key.
+
+The `.env` configuration update added regression coverage for project-relative discovery, process precedence, missing files and keys, and default startup. All 87 tests passed on Python 3.11 and 3.13.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers

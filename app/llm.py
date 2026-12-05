@@ -173,7 +173,7 @@ class OpenRouter:
         if self._settings.model_config_error:
             return ModelStatus(state="unconfigured", message=self._settings.model_config_error)
         if not self._settings.api_key:
-            return ModelStatus(state="unconfigured", message="Set OPENROUTER_API_KEY in the server environment and restart to enable questions.")
+            return ModelStatus(state="unconfigured", message="Set OPENROUTER_API_KEY in the project .env file and restart to enable questions.")
         if self._blocked:
             return ModelStatus(state="unavailable", message=self._blocked.message)
         if self._cooldown and self._clock() < self._wait_until:

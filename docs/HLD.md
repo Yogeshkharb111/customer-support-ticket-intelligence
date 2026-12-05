@@ -106,7 +106,7 @@ The benchmark evaluates interpreted operations, filters and dates against refere
 
 ## Deployment, security, and scale
 
-- The browser and API connect on `127.0.0.1:8000` by default. Outbound inference runs server-side over HTTPS to OpenRouter. Read the API key from the server process environment and keep it out of client requests, headers served to the client and logs. The trusted local user chooses a dataset through configuration.
+- The browser and API connect on `127.0.0.1:8000` by default. Outbound inference runs server-side over HTTPS to OpenRouter. Startup reads the project-root `.env` under explicit process overrides. The API key stays out of client requests, client responses and logs. The trusted local user chooses a dataset through configuration.
 - One model generation runs at a time. Excess NL demand receives a bounded busy response. Direct health, dashboard and anomaly requests take independent local paths.
 - Logs record request IDs, selected model, elapsed time, outcome and call count. Submitted text, source summaries, result rows, credentials and raw upstream responses stay out of standard logs.
 - At 500 tickets, indexed lookups use the primary key. Scans for small aggregates and the in-memory resolution baseline fit comfortably into the proposed design. Measure query plans before adding indexes for date, status, or priority.

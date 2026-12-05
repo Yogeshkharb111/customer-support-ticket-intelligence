@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
+from app import config
 from app.config import Settings
 from app.contracts import AppError
 from app.llm import ORIGIN
@@ -46,6 +47,29 @@ def test_unconfigured_startup_dashboard_health_and_anomalies_are_local():
         assert post.json()["error"]["code"] == "model_not_configured"
         assert post.json()["error"]["request_id"] == post.headers["x-request-id"]
         assert c.get("/api/v1/anomalies").status_code == 200
+
+
+def test_default_startup_loads_dotenv_without_missing_key_warning(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("OPENROUTER_API_KEY=sk-or-v1-" + "3" * 64 + "\n", encoding="utf-8")
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    for name in ("OPENROUTER_API_KEY", "OPENROUTER_PRIMARY_MODEL", "OPENROUTER_FALLBACK_MODEL", "LLM_PROVIDER",
+                 "OPENROUTER_TIMEOUT_SECONDS", "OPENROUTER_MAX_OUTPUT_TOKENS", "TICKETS_PATH", "TICKETS_SHEET"):
+        monkeypatch.delenv(name, raising=False)
+
+    async def mock_catalog(request):
+        assert request.method == "GET"
+        assert "authorization" not in request.headers
+        return httpx.Response(200, json=catalog())
+
+    monkeypatch.setattr("app.main.transport_client", lambda: httpx.AsyncClient(
+        base_url=ORIGIN, transport=httpx.MockTransport(mock_catalog),
+    ))
+
+    with TestClient(create_app(), base_url=BASE, client=("127.0.0.1", 50123)) as c:
+        page = c.get("/")
+        assert page.status_code == 200 and "Model setup needed" not in page.text
+        state = c.get("/api/v1/health").json()["model"]["state"]
+        assert state in {"checking", "primary_ready"}
 
 
 def test_openapi_and_shared_query_behavior():

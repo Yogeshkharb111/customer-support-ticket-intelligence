@@ -16,6 +16,8 @@ Clone the repository after accepting the GitHub invitation. Obtain `support_tick
 
 Prerequisites are Python 3.11 or later with `venv` and `pip`, plus Internet access to install dependencies. Live questions also require a free OpenRouter account. Python 3.13 is the verified release environment. Use a fresh environment directory when switching Python versions to avoid reusing incompatible compiled packages.
 
+For natural-language questions, [configure `.env` once](#enable-natural-language-questions) before starting the server.
+
 ### Windows PowerShell
 
 ~~~powershell
@@ -48,21 +50,11 @@ The input headers are `ticket_id`, `created_at`, `category`, `priority`, `status
 
 ## Enable natural-language questions
 
-Create a dedicated key in an OpenRouter free-tier account. Enter it at the hidden prompt in the shell that launches Uvicorn. [OpenRouter keys](https://openrouter.ai/settings/keys)
+Create a dedicated key in an OpenRouter free-tier account. If you already have a project-root `.env`, keep it. Otherwise copy [.env.example](.env.example) to `.env` beside this README and set `OPENROUTER_API_KEY` in the copy using a text editor. Save the file as UTF-8. [OpenRouter keys](https://openrouter.ai/settings/keys)
 
-~~~powershell
-$env:OPENROUTER_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'OpenRouter API key' -AsSecureString)).Password
-~~~
+The app reads that `.env` automatically each time it starts, regardless of the current directory. Explicit process environment variables override matching file entries, including blank overrides. Restart the server after changing `.env`. The dashboard, anomalies and health endpoints work with an unset key.
 
-~~~bash
-set +x
-printf 'OpenRouter API key: ' >&2
-IFS= read -rs OPENROUTER_API_KEY
-printf '\n'
-export OPENROUTER_API_KEY
-~~~
-
-The app reads the process environment when it starts. [.env.example](.env.example) lists the available settings and contains a blank credential placeholder. Git ignore rules cover local `.env` and `.env.*` files. Keep credentials out of pasted commands, version control, and the question form. OpenRouter receives the question, the logical schema, and the interpretation instructions. Omit sensitive ticket details.
+The `.env` file stays local. Keep credentials out of logs, version control, and the question form. OpenRouter receives the question, the logical schema, and the interpretation instructions. Omit sensitive ticket details.
 
 The sole allowed model is `nvidia/nemotron-3.5-super-vl:free`. Keep `OPENROUTER_FALLBACK_MODEL` blank. A question uses at most one completion. The adapter checks endpoint eligibility before dispatch and enforces numeric zero price caps for prompts, completions, and requests. Successful replies need verified origin and zero cost. Free capacity is subject to provider availability and account quota. [OpenRouter routing](https://openrouter.ai/docs/guides/routing/provider-selection) · [Free-tier limits](https://openrouter.ai/docs/api/reference/limits#rate-limits)
 
@@ -121,7 +113,7 @@ Open the HTML reports from a local checkout to use their browser features.
 |---|---|
 | Startup fails | Check file placement, input path, worksheet name, or the row and field reported in the terminal. Restart after changing the input. |
 | `pydantic_core` import fails after a Python upgrade | Create a fresh virtual environment and install the pinned dependencies. Reusing a directory across Python versions can retain incompatible binaries. |
-| Query returns 503 and dashboard works | `model_not_configured` requires a valid key in the server environment. For `model_unavailable`, wait for eligible route metadata or the cooldown. `model_auth_failed` requires a new key and restart. |
+| Query returns 503 and dashboard works | For `model_not_configured`, check the project-root `.env` and any explicit process override. For `model_unavailable`, wait for eligible route metadata or the cooldown. For `model_auth_failed`, replace the key and restart. |
 | Query returns 429 or 504 | Honor `Retry-After` when present, then submit again. Each submission has its own single-call budget. |
 | Query returns 502, clarification, or unsupported | Rephrase with an explicit metric or date period. The model can misinterpret new phrasing. Structured validation constrains the operations it can request. |
 | Dates are historical | Relative phrases use the workbook reference. Weeks start on Monday. Status is a snapshot, completion times are inferred, and agent attribution uses the assigned agent. |
@@ -137,7 +129,7 @@ Open the HTML reports from a local checkout to use their browser features.
 
 Place the supplied workbook at the project root for the workbook integration tests. Automated tests use stubbed completions or mocked HTTP and block real inference. The [release audit](docs/release_audit.md) contains the live and offline results, requirements matrix, findings, and browser evidence.
 
-The final suite passed all **77 tests** on Windows with Python 3.11 and 3.13. On Linux or macOS, use `.venv/bin/python` in the test commands. The live acceptance run matched **8 of 8** expected outcomes using **7** free-model completions at **$0.00** reported cost.
+The suite passed all **87 tests** on Windows with Python 3.11 and 3.13. On Linux or macOS, use `.venv/bin/python` in the test commands. The live acceptance run matched **8 of 8** expected outcomes using **7** free-model completions at **$0.00** reported cost.
 
 ## Future improvements
 

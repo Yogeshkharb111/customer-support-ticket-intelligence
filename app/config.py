@@ -1,13 +1,16 @@
 """Server-side settings for the approved OpenRouter configuration."""
 
+import logging
 import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from dotenv import dotenv_values
 from pydantic import SecretStr
 
+LOGGER = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
 APPROVED_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 KEY_PATTERN = re.compile(r"sk-or-v1-[a-f0-9]{64}", re.IGNORECASE)
@@ -24,12 +27,20 @@ class Settings:
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
-        values = os.environ if env is None else env
+        if env is None:
+            try:
+                local = dotenv_values(ROOT / ".env", encoding="utf-8-sig", interpolate=False)
+            except (OSError, UnicodeError):
+                LOGGER.warning("Could not read the project .env file. Using process environment variables.")
+                local = {}
+            env = {name: value for name, value in local.items() if value is not None}
+            env = {**env, **os.environ}
+        values = env
         source = values.get("TICKETS_PATH", "").strip()
         sheet = values.get("TICKETS_SHEET", "").strip()
         credential = values.get("OPENROUTER_API_KEY", "").strip()
         key = SecretStr(credential) if KEY_PATTERN.fullmatch(credential) else None
-        error = "Set a valid OpenRouter key in the server environment." if credential and not key else None
+        error = "Set a valid OpenRouter key in the project .env file or process environment." if credential and not key else None
         if (values.get("LLM_PROVIDER", "openrouter") != "openrouter"
                 or values.get("OPENROUTER_PRIMARY_MODEL", APPROVED_MODEL) != APPROVED_MODEL
                 or values.get("OPENROUTER_FALLBACK_MODEL", "").strip()):
