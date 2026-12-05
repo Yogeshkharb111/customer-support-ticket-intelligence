@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Support Ticket Analysis</title>
+  <link href="/static/styles.css" rel="stylesheet">
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="nav-rail">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Ticket Analysis</span>
+    </a>
+    <nav aria-label="Dashboard">
+      <a href="#overview">Overview</a>
+      <a href="#ask">Ask a question</a>
+      <a href="#anomalies">Anomalies</a>
+    </nav>
+    <div class="nav-footer">
+      <a href="/docs">API reference</a>
+      <a href="/api/v1/health">Health JSON</a>
+    </div>
+  </aside>
+  <main id="main">
+    <header class="page-header" id="overview">
+      <div>
+        <p class="eyebrow">Snapshot overview</p>
+        <h1>Support Ticket Analysis</h1>
+        {% if snapshot %}
+        <p class="subtext">As of <strong>{{ snapshot.as_of | replace('T', ' ') }}</strong> · Source timezone unspecified</p>
+        {% else %}
+        <p class="subtext">The local ticket snapshot is unavailable.</p>
+        {% endif %}
+      </div>
+      <a class="model-status {{ 'ready' if health.model.state == 'primary_ready' else 'degraded' }}" href="/api/v1/health">
+        <span aria-hidden="true"></span>{{ model_labels[health.model.state] }}
+      </a>
+    </header>
+
+    {% if snapshot %}
+    <section class="metric-grid" aria-label="Ticket totals">
+      <div class="metric"><span>Total tickets</span><strong>{{ snapshot.ticket_count }}</strong></div>
+      <div class="metric"><span><i class="dot open"></i>Open</span><strong>{{ snapshot.status_counts.Open }}</strong></div>
+      <div class="metric"><span><i class="dot escalated"></i>Escalated</span><strong>{{ snapshot.status_counts.Escalated }}</strong></div>
+      <div class="metric"><span><i class="dot resolved"></i>Resolved</span><strong>{{ snapshot.status_counts.Resolved }}</strong></div>
+    </section>
+    {% endif %}
+
+    <div class="workbench">
+      <section class="card question-card" id="ask" aria-labelledby="ask-heading">
+        <h2 id="ask-heading">Ask a question</h2>
+        <p class="subtext">Ask about ticket counts, ratings, timing, or anomalies in this snapshot.</p>
+        {% if health.model.state != 'primary_ready' and (not error or filter_error) %}
+        <p class="notice compact">{{ health.model.message }}{% if health.model.retry_after %} Retry after {{ health.model.retry_after }} s.{% endif %}</p>
+        {% endif %}
+        {% if error and not filter_error %}
+        <div class="notice error" role="alert">
+          <strong>{{ error.message }}</strong>{% if error.retry_after %} Retry after {{ error.retry_after }} s.{% endif %}
+          <p>Request ID <code>{{ request.state.request_id }}</code></p>
+        </div>
+        {% elif health.error %}
+        <div class="notice error" role="alert">{{ health.error.message }}</div>
+        {% endif %}
+        <form id="question-form" method="post" action="/query?{{ query_string }}#ask" aria-describedby="question-note">
+          <label for="question">Your question</label>
+          <textarea id="question" name="question" rows="3" maxlength="500" required
+                    placeholder="How many critical tickets are unresolved?">{{ question }}</textarea>
+          <div class="form-actions">
+            <p class="muted" id="question-note">Questions go to OpenRouter. Omit credentials and sensitive ticket details.</p>
+            <button type="submit">Ask question</button>
+          </div>
+        </form>
+        <p class="submission-status" id="question-status" role="status"></p>
+        <details class="examples"><summary>Example questions</summary>
+          <ul>
+            <li>What is the average customer rating for Technical category tickets?</li>
+            <li>Which agent resolved the most tickets in March 2024?</li>
+            <li>Show me all Critical tickets not resolved within 12 hours.</li>
+          </ul>
+        </details>
+      </section>
+
+      {% if overview %}
+      <section class="card signals" aria-labelledby="signal-heading">
+        <div class="heading-pair"><h2 id="signal-heading">Anomaly overview</h2><span class="pill">{{ overview.total_findings }} findings</span></div>
+        <ul class="signal-list">
+          {% for rule, label in rules.items() %}
+          <li><a href="/?rule={{ rule }}#anomalies">{{ label }}</a><strong>{{ overview.counts_by_rule[rule] }}</strong></li>
+          {% endfor %}
+        </ul>
+        <p class="muted">
+          {% if overview.baseline.status == 'evaluated' %}
+          Long-resolution fence <strong>{{ overview.baseline.threshold_hours | display }} h</strong>
+          from {{ overview.baseline.sample_count }} usable completions.
+          {% else %}
+          Long-resolution baseline unavailable ({{ overview.baseline.status | replace('_', ' ') }},
+          {{ overview.baseline.sample_count }} usable completions).
+          {% endif %}
+        </p>
+        <a class="section-link" href="#anomalies">View anomaly details <span aria-hidden="true">↓</span></a>
+      </section>
+      {% endif %}
+    </div>
+
+    {% if answer %}
+    <section class="card result-card" id="question-result" tabindex="-1" aria-labelledby="result-heading">
+      <div class="heading-pair">
+        <h2 id="result-heading">{{ 'Result' if answer.status == 'answered' else 'Question outcome' }}</h2>
+        <span class="pill">{{ answer.status | capitalize }}</span>
+      </div>
+      <p class="answer">{{ answer.answer }}</p>
+      {% if answer.interpretation %}
+      {% set interpretation = answer.interpretation %}
+      <div class="result-context">
+        <div><strong>Operation</strong> {{ interpretation.operation | capitalize }}</div>
+        {% if interpretation.metric %}<div><strong>Metric</strong> {{ interpretation.metric | replace('_', ' ') }}</div>{% endif %}
+        {% if interpretation.group_by %}<div><strong>Group by</strong> {{ interpretation.group_by | replace('_', ' ') }}</div>{% endif %}
+        {% if interpretation.rule %}<div><strong>Rule</strong> {{ rules[interpretation.rule] }}</div>{% endif %}
+        {% if interpretation.bounds %}
+        <div><strong>Date basis</strong> {{ interpretation.date_basis | replace('_', ' ') }} ·
+          {{ interpretation.bounds.start_inclusive | replace('T', ' ') }}
+          to {{ (interpretation.bounds.end_exclusive | replace('T', ' ')) if interpretation.bounds.end_exclusive else 'snapshot reference' }}
+          {% if interpretation.bounds.end_exclusive %}(exclusive){% endif %}</div>
+        {% endif %}
+        {% for field, values in interpretation.filters.model_dump().items() %}
+        {% if values %}<div><strong>{{ field | replace('_', ' ') | capitalize }}</strong>
+          {{ values | join(', ') if values is not string else values }}</div>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if answer.result %}
+      {% if answer.result.evidence %}
+      <details class="result-evidence">
+        <summary>Calculation evidence</summary>
+        <dl>
+          {% for field, value in answer.result.evidence.items() %}
+          <div><dt>{{ field | replace('_', ' ') | capitalize }}</dt>
+            <dd>{{ value | replace('_', ' ') if value is string else value | display }}</dd></div>
+          {% endfor %}
+        </dl>
+      </details>
+      {% endif %}
+      {% if answer.result.warnings %}
+      <ul class="notice compact">
+        {% for warning in answer.result.warnings %}<li>{{ warning }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if answer.result.columns and answer.result.rows %}
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Question result table">
+        <table><thead><tr>
+          {% for column in answer.result.columns %}<th scope="col">{{ column_labels.get(column, column | replace('_', ' ') | capitalize) }}</th>{% endfor %}
+        </tr></thead><tbody>
+          {% for row in answer.result.rows %}<tr>
+            {% for column in answer.result.columns %}<td>{{ row[column] | display }}</td>{% endfor %}
+          </tr>{% endfor %}
+        </tbody></table>
+      </div>
+      {% endif %}
+      {% if answer.result.truncated %}
+      <p class="notice compact">Showing {{ answer.result.rows | length }} rows. Narrow the selection to see more detail.</p>
+      {% endif %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if anomalies %}
+    <section class="card anomalies" id="anomalies" aria-labelledby="anomaly-heading">
+      <div class="heading-pair">
+        <div><h2 id="anomaly-heading">Anomalies</h2><p class="subtext">Review rule evidence with the same snapshot reference.</p></div>
+        <span class="pill">{{ anomalies.total_findings }} matching</span>
+      </div>
+      {% if filter_error %}
+      <p class="notice error" role="alert">{{ error.message }} Request ID <code>{{ request.state.request_id }}</code></p>
+      {% endif %}
+      <form method="get" action="/#anomalies" class="filters">
+        <label>Rule<select name="rule"><option value="">All rules</option>
+          {% for value, label in rules.items() %}<option value="{{ value }}"{% if filters.rule == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+        <label>Priority<select name="priority"><option value="">All priorities</option>
+          {% for value in priorities %}<option{% if filters.priority == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select></label>
+        <label>Category<select name="category"><option value="">All categories</option>
+          {% for value in categories %}<option{% if filters.category == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select></label>
+        <label>From date<input type="date" name="start_date" value="{{ filters.start_date or '' }}"></label>
+        <label>Before date<input type="date" name="end_date_exclusive" value="{{ filters.end_date_exclusive or '' }}"></label>
+        <div class="filter-actions"><button type="submit">Apply filters</button><a href="/#anomalies">Reset</a></div>
+      </form>
+      <p class="muted date-hint">Supply both dates for a range. Long resolutions use completion dates. The other rules use creation dates.</p>
+      {% if anomalies.findings %}
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Anomaly findings">
+        <table class="findings">
+          <thead><tr><th scope="col">Ticket</th><th scope="col">Rule and evidence</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Event date</th></tr></thead>
+          <tbody>
+          {% for finding in anomalies.findings %}
+          <tr>
+            <th scope="row"><code>{{ finding.ticket_id }}</code><span class="row-detail">{{ finding.category }}</span></th>
+            <td><strong>{{ rules[finding.rule] }}</strong><span class="row-detail">{{ finding.reason }}</span></td>
+            <td><span class="priority {{ finding.priority | lower }}">{{ finding.priority }}</span></td>
+            <td>{{ finding.status }}</td>
+            <td class="event">{{ finding.event_at | replace('T', ' ') }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty">{% if anomalies.total_findings %}No findings on this page. Go back to an earlier page.{% else %}No findings match these filters.{% endif %}</p>
+      {% endif %}
+      <div class="pagination">
+        <span class="muted">
+          {% if anomalies.findings %}Showing {{ filters.offset + 1 }}–{{ filters.offset + anomalies.findings|length }} of {{ anomalies.total_findings }}{% else %}{{ anomalies.total_findings }} matching findings{% endif %}
+        </span>
+        <nav aria-label="Anomaly pages">
+          {% if previous %}<a href="/?{{ previous }}#anomalies">Previous</a>{% endif %}
+          {% if following %}<a href="/?{{ following }}#anomalies">Next</a>{% endif %}
+        </nav>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if snapshot %}
+    <footer class="footer">Created {{ snapshot.created_coverage.minimum[:10] }} through {{ snapshot.created_coverage.maximum[:10] }} ·
+      {{ snapshot.usable_completion_count }} usable completion timestamps · {{ snapshot.timing_conflict_count }} timing conflicts</footer>
+    {% endif %}
+  </main>
+</body>
+</html>

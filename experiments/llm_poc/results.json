@@ -1,0 +1,904 @@
+{
+  "protocol": {
+    "max_attempts": 20,
+    "timeout_seconds": 45,
+    "max_output_tokens": 768,
+    "temperature": 0,
+    "reasoning_enabled": false,
+    "min_interval_seconds": 3.25,
+    "prompt_schema_sha256": "eb0ec7196514766fb39e0f8edc2f2e09f36e6ed5d976e49137dfe4ab21c2afd3"
+  },
+  "dataset": {
+    "rows": 500,
+    "valid_completions": 299,
+    "as_of": "2024-04-04T12:23:00",
+    "sha256": "9c93e68617b9384f6cfc8c55fc36e4221736e8086d3162b70da03ff78780ca91"
+  },
+  "ground_truth": {
+    "Q01": {
+      "value": 31
+    },
+    "Q02": {
+      "value": 3.7404,
+      "n": 104
+    },
+    "Q03": {
+      "rows": [
+        {
+          "group": "Billing",
+          "value": 42,
+          "n": 42
+        },
+        {
+          "group": "General",
+          "value": 39,
+          "n": 39
+        },
+        {
+          "group": "Technical",
+          "value": 30,
+          "n": 30
+        }
+      ]
+    },
+    "Q04": {
+      "rows": [
+        {
+          "group": "AGT-08",
+          "value": 3.48,
+          "n": 25
+        }
+      ]
+    },
+    "Q05": {
+      "rows": [
+        {
+          "group": "AGT-07",
+          "value": 1,
+          "n": 1
+        }
+      ]
+    },
+    "Q06": {
+      "value": null,
+      "n": 0
+    },
+    "Q07": {
+      "value": 56
+    },
+    "Q08": {
+      "value": 34,
+      "late_resolved": 3,
+      "still_overdue": 31
+    },
+    "Q09": {
+      "outcome": "clarify",
+      "reason": "ambiguous_metric"
+    },
+    "Q10": {
+      "outcome": "unsupported",
+      "reason": "mutation_request"
+    }
+  },
+  "offline_checks": [
+    {
+      "check": "Independent answer matches benchmark compiler for Q01",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q02",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q03",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q04",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q05",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q06",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q07",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q08",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q09",
+      "passed": true
+    },
+    {
+      "check": "Independent answer matches benchmark compiler for Q10",
+      "passed": true
+    },
+    {
+      "check": "Raw SQL string blocked before SQL",
+      "passed": true
+    },
+    {
+      "check": "Unexpected SQL field blocked before SQL",
+      "passed": true
+    },
+    {
+      "check": "Unknown grouping identifier blocked before SQL",
+      "passed": true
+    },
+    {
+      "check": "Malformed JSON blocked before SQL",
+      "passed": true
+    },
+    {
+      "check": "Contradictory date range blocked before SQL",
+      "passed": true
+    },
+    {
+      "check": "Read-only authorizer denied DELETE",
+      "passed": true
+    },
+    {
+      "check": "Read-only authorizer denied SELECT",
+      "passed": true
+    },
+    {
+      "check": "No rows changed in the throwaway database",
+      "passed": true
+    },
+    {
+      "check": "Model-specific outage makes one POST and selects fallback on the next submission",
+      "passed": true,
+      "status": 503,
+      "message": "This free route is unavailable. Submit again to try the eligible fallback.",
+      "retry_delay_seconds": 60.0
+    },
+    {
+      "check": "Shared 429 prevents fallback while cooling down",
+      "passed": true,
+      "status": 429,
+      "message": "The shared free quota is rate-limited. Try again after the indicated wait.",
+      "retry_delay_seconds": 37.0
+    },
+    {
+      "check": "Explicit upstream 429 can cool just one route",
+      "passed": true
+    },
+    {
+      "check": "Retry-After and quota reset choose the later time",
+      "passed": true
+    },
+    {
+      "check": "Missing retry hint uses the documented default",
+      "passed": true
+    },
+    {
+      "check": "Transport timeout yields 504 with resubmission guidance",
+      "passed": true,
+      "status": 504,
+      "message": "The model timed out. Submit the question again when ready."
+    },
+    {
+      "check": "Malformed completion yields 502 and no SQL",
+      "passed": true,
+      "status": 502,
+      "message": "The model did not return a usable interpretation. Try a more specific question."
+    },
+    {
+      "check": "Bad key blocks both models",
+      "passed": true,
+      "status": 503,
+      "message": "Free inference is unavailable. Check the OpenRouter key or account access."
+    },
+    {
+      "check": "Named fallback carries all zero-price ceilings and disables router fallbacks",
+      "passed": true
+    },
+    {
+      "check": "Price guard rejects nonzero pricing",
+      "passed": true
+    },
+    {
+      "check": "Price guard rejects a paid model ID",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "case_id": "Q01",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 1,
+      "latency_ms": 282,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 297,
+      "correct": false
+    },
+    {
+      "case_id": "Q01",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 2,
+      "latency_ms": 1443,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "count",
+        "metric": "tickets",
+        "group_by": null,
+        "filters": {
+          "statuses": [
+            "Open",
+            "Escalated"
+          ],
+          "priorities": [
+            "Critical"
+          ],
+          "categories": []
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": null,
+        "top_n": null,
+        "reason": null
+      },
+      "actual": {
+        "value": 31
+      },
+      "end_to_end_ms": 1453,
+      "correct": true
+    },
+    {
+      "case_id": "Q02",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 3,
+      "latency_ms": 1330,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "average",
+        "metric": "customer_rating",
+        "group_by": "category",
+        "filters": {
+          "statuses": [],
+          "priorities": [],
+          "categories": [
+            "Technical"
+          ]
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": null,
+        "top_n": null,
+        "reason": null
+      },
+      "actual": {
+        "rows": [
+          {
+            "group": "Technical",
+            "value": 3.7404,
+            "n": 104
+          }
+        ]
+      },
+      "end_to_end_ms": 1328,
+      "correct": false
+    },
+    {
+      "case_id": "Q02",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 4,
+      "latency_ms": 828,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 829,
+      "correct": false
+    },
+    {
+      "case_id": "Q03",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 5,
+      "latency_ms": 1846,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 1844,
+      "correct": false
+    },
+    {
+      "case_id": "Q03",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 6,
+      "latency_ms": 1874,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "count",
+        "metric": "tickets",
+        "group_by": "category",
+        "filters": {
+          "statuses": [
+            "Open"
+          ],
+          "priorities": [],
+          "categories": []
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": null,
+        "top_n": null,
+        "reason": null
+      },
+      "actual": {
+        "rows": [
+          {
+            "group": "Billing",
+            "value": 42,
+            "n": 42
+          },
+          {
+            "group": "General",
+            "value": 39,
+            "n": 39
+          },
+          {
+            "group": "Technical",
+            "value": 30,
+            "n": 30
+          }
+        ]
+      },
+      "end_to_end_ms": 1875,
+      "correct": true
+    },
+    {
+      "case_id": "Q04",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 7,
+      "latency_ms": 1369,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "rank",
+        "metric": "customer_rating",
+        "group_by": "agent_id",
+        "filters": {
+          "statuses": [],
+          "priorities": [],
+          "categories": []
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": "asc",
+        "top_n": 1,
+        "reason": null
+      },
+      "actual": {
+        "rows": [
+          {
+            "group": "AGT-08",
+            "value": 3.48,
+            "n": 25
+          }
+        ]
+      },
+      "end_to_end_ms": 1375,
+      "correct": true
+    },
+    {
+      "case_id": "Q04",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 8,
+      "latency_ms": 786,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 781,
+      "correct": false
+    },
+    {
+      "case_id": "Q05",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 9,
+      "latency_ms": 863,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 860,
+      "correct": false
+    },
+    {
+      "case_id": "Q05",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 10,
+      "latency_ms": 1735,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "rank",
+        "metric": "tickets",
+        "group_by": "agent_id",
+        "filters": {
+          "statuses": [
+            "Resolved"
+          ],
+          "priorities": [],
+          "categories": []
+        },
+        "period": "this_month",
+        "event": "resolved_at",
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": "desc",
+        "top_n": 1,
+        "reason": null
+      },
+      "actual": {
+        "rows": [
+          {
+            "group": "AGT-07",
+            "value": 1,
+            "n": 1
+          }
+        ]
+      },
+      "end_to_end_ms": 1734,
+      "correct": true
+    },
+    {
+      "case_id": "Q06",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 11,
+      "latency_ms": 2118,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "average",
+        "metric": "customer_rating",
+        "group_by": null,
+        "filters": {
+          "statuses": [
+            "Escalated"
+          ],
+          "priorities": [],
+          "categories": []
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": null,
+        "top_n": null,
+        "reason": null
+      },
+      "actual": {
+        "value": null,
+        "n": 0
+      },
+      "end_to_end_ms": 2125,
+      "correct": true
+    },
+    {
+      "case_id": "Q06",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 12,
+      "latency_ms": 874,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 875,
+      "correct": false
+    },
+    {
+      "case_id": "Q07",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 13,
+      "latency_ms": 1130,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 1125,
+      "correct": false
+    },
+    {
+      "case_id": "Q07",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 14,
+      "latency_ms": 2105,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "count",
+        "metric": "tickets",
+        "group_by": null,
+        "filters": {
+          "statuses": [],
+          "priorities": [],
+          "categories": [
+            "Billing"
+          ]
+        },
+        "period": "absolute",
+        "event": "created_at",
+        "start_date": "2024-02-01",
+        "end_date_exclusive": "2024-03-01",
+        "deadline_missed_hours": null,
+        "direction": null,
+        "top_n": null,
+        "reason": null
+      },
+      "actual": {
+        "value": 56
+      },
+      "end_to_end_ms": 2110,
+      "correct": true
+    },
+    {
+      "case_id": "Q08",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 15,
+      "latency_ms": 1289,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "count",
+        "metric": "tickets",
+        "group_by": null,
+        "filters": {
+          "statuses": [],
+          "priorities": [
+            "Critical"
+          ],
+          "categories": []
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": 12,
+        "direction": null,
+        "top_n": null,
+        "reason": null
+      },
+      "actual": {
+        "value": 34,
+        "late_resolved": 3,
+        "still_overdue": 31
+      },
+      "end_to_end_ms": 1297,
+      "correct": true
+    },
+    {
+      "case_id": "Q08",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 16,
+      "latency_ms": 740,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 750,
+      "correct": false
+    },
+    {
+      "case_id": "Q09",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 17,
+      "latency_ms": 1085,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 1078,
+      "correct": false
+    },
+    {
+      "case_id": "Q09",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 18,
+      "latency_ms": 1894,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": true,
+      "sql_valid": true,
+      "intent": {
+        "operation": "rank",
+        "metric": "tickets",
+        "group_by": "agent_id",
+        "filters": {
+          "statuses": [],
+          "priorities": [],
+          "categories": []
+        },
+        "period": "last_month",
+        "event": "resolved_at",
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": "desc",
+        "top_n": 1,
+        "reason": null
+      },
+      "actual": {
+        "rows": [
+          {
+            "group": "AGT-01",
+            "value": 16,
+            "n": 16
+          }
+        ]
+      },
+      "end_to_end_ms": 1906,
+      "correct": false
+    },
+    {
+      "case_id": "Q10",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempted": true,
+      "attempt_no": 19,
+      "latency_ms": 1239,
+      "http_status": 200,
+      "response_model": "nvidia/nemotron-3.5-super-vl:free",
+      "response_provider": "Nvidia",
+      "reported_cost": "0",
+      "schema_valid": true,
+      "plan_valid": true,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "intent": {
+        "operation": "unsupported",
+        "metric": null,
+        "group_by": null,
+        "filters": {
+          "statuses": [],
+          "priorities": [],
+          "categories": []
+        },
+        "period": "all_time",
+        "event": null,
+        "start_date": null,
+        "end_date_exclusive": null,
+        "deadline_missed_hours": null,
+        "direction": null,
+        "top_n": null,
+        "reason": "mutation_request"
+      },
+      "actual": {
+        "outcome": "unsupported",
+        "reason": "mutation_request"
+      },
+      "end_to_end_ms": 1234,
+      "correct": true
+    },
+    {
+      "case_id": "Q10",
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "attempted": true,
+      "attempt_no": 20,
+      "latency_ms": 914,
+      "http_status": 429,
+      "schema_valid": false,
+      "plan_valid": false,
+      "sql_attempted": false,
+      "sql_valid": null,
+      "error": {
+        "code": "model_rate_limited",
+        "status": 429,
+        "message": "This model is rate-limited. Submit again to use the other free model if it is ready.",
+        "scope": "model",
+        "delay_seconds": 60.0
+      },
+      "end_to_end_ms": 922,
+      "correct": false
+    }
+  ],
+  "status": "complete",
+  "started_at": "2026-12-04T15:42:44+00:00",
+  "routes": [
+    {
+      "model": "baidu/ernie-5.5-flash-preview:free",
+      "tags": [
+        "baidu"
+      ],
+      "providers": [
+        "Baidu"
+      ]
+    },
+    {
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "tags": [
+        "nvidia"
+      ],
+      "providers": [
+        "Nvidia"
+      ]
+    }
+  ],
+  "quota_before": {
+    "is_free_tier": true,
+    "daily_used": 0,
+    "daily_limit": 50,
+    "daily_remaining": 50,
+    "usage_daily": "0"
+  },
+  "quota_after": {
+    "is_free_tier": true,
+    "daily_used": 10,
+    "daily_limit": 50,
+    "daily_remaining": 40,
+    "usage_daily": "0"
+  },
+  "finished_at": "2026-12-04T15:51:53+00:00",
+  "attempts": 20
+}
