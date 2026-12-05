@@ -4,6 +4,7 @@
 /AI_Intern_Assessment.docx
 /support_tickets.xlsx
 /support_tickets.csv
+/experiments/llm_poc/
 .venv/
 __pycache__/
 .pytest_cache/

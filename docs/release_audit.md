@@ -107,7 +107,7 @@ The successful answer and pending-state screenshots use a mock transport connect
 
 ## Package and limitations
 
-The release package includes application source, tests, dependency manifests, documentation, screenshots, and the recorded benchmark. The workbook, assessment brief, credentials, virtual environments, caches, and generated databases are kept local. Scans covered common secret formats and screenshot metadata.
+The release package includes application source, tests, dependency manifests, documentation, screenshots, and the [recorded benchmark results](llm_benchmark_results.json). Experimental code, the workbook, assessment brief, credentials, virtual environments, caches, and generated databases are kept local. Scans covered common secret formats and screenshot metadata.
 
 After installing the pinned dependencies and placing the workbook beside the README, start the server with the verified PowerShell command. Configure the key once in the project-root `.env` to enable live questions. Health, dashboard and direct anomalies work with a blank key.
 
